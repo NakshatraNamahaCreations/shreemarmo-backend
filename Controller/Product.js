@@ -1,26 +1,14 @@
 const Product = require("../Modal/Product");
 
+// ✅ CREATE
 const createProduct = async (req, res) => {
     try {
-        const {
-            categoryName,
-            subCategoryName,
-            productName,
-            price,
-            description,
-            marbleType,
-            color,
-            finish,
-            thicknessMM,
-            size,
-            origin,
-            application,
-        } = req.body;
+        const { MarbleName, lenthincm, widthincm, noofslabs, description } = req.body;
 
-        if (!categoryName) return res.status(400).json({ message: "categoryName is required" });
-        if (!subCategoryName) return res.status(400).json({ message: "subCategoryName is required" });
-        if (!productName) return res.status(400).json({ message: "productName is required" });
-        if (!price) return res.status(400).json({ message: "price is required" });
+        if (!MarbleName) return res.status(400).json({ message: "MarbleName is required" });
+        if (lenthincm === undefined || lenthincm === "") return res.status(400).json({ message: "lenthincm is required" });
+        if (widthincm === undefined || widthincm === "") return res.status(400).json({ message: "widthincm is required" });
+        if (noofslabs === undefined || noofslabs === "") return res.status(400).json({ message: "noofslabs is required" });
 
         if (!req.files || req.files.length === 0) {
             return res.status(400).json({ message: "productImages are required" });
@@ -29,18 +17,11 @@ const createProduct = async (req, res) => {
         const imagePaths = req.files.map((f) => `/uploads/products/${f.filename}`);
 
         const data = await Product.create({
-            categoryName,
-            subCategoryName,
-            productName,
-            price,
+            MarbleName: MarbleName.trim(),
+            lenthincm: Number(lenthincm),
+            widthincm: Number(widthincm),
+            noofslabs: Number(noofslabs),
             description: description || "",
-            marbleType: marbleType || "",
-            color: color || "",
-            finish: finish || "",
-            thicknessMM: Number(thicknessMM || 0),
-            size: size || "",
-            origin: origin || "",
-            application: application || "",
             productImages: imagePaths,
         });
 
@@ -50,6 +31,7 @@ const createProduct = async (req, res) => {
     }
 };
 
+// ✅ GET ALL
 const getAllProducts = async (req, res) => {
     try {
         const data = await Product.find().sort({ createdAt: -1 });
@@ -59,6 +41,7 @@ const getAllProducts = async (req, res) => {
     }
 };
 
+// ✅ GET BY ID
 const getProductById = async (req, res) => {
     try {
         const data = await Product.findById(req.params.id);
@@ -69,12 +52,12 @@ const getProductById = async (req, res) => {
     }
 };
 
+// ✅ UPDATE (images optional, keep old if not uploaded)
 const updateProduct = async (req, res) => {
     try {
         const existing = await Product.findById(req.params.id);
         if (!existing) return res.status(404).json({ message: "Product not found" });
 
-        // ✅ If new images uploaded -> replace, else keep old
         let images = existing.productImages;
         if (req.files && req.files.length > 0) {
             images = req.files.map((f) => `/uploads/products/${f.filename}`);
@@ -83,22 +66,24 @@ const updateProduct = async (req, res) => {
         const updated = await Product.findByIdAndUpdate(
             req.params.id,
             {
-                categoryName: req.body.categoryName || existing.categoryName,
-                subCategoryName: req.body.subCategoryName || existing.subCategoryName,
-                productName: req.body.productName || existing.productName,
-                price: req.body.price || existing.price,
-                description: req.body.description ?? existing.description,
+                MarbleName: req.body.MarbleName ? req.body.MarbleName.trim() : existing.MarbleName,
 
-                marbleType: req.body.marbleType ?? existing.marbleType,
-                color: req.body.color ?? existing.color,
-                finish: req.body.finish ?? existing.finish,
-                thicknessMM:
-                    req.body.thicknessMM !== undefined
-                        ? Number(req.body.thicknessMM || 0)
-                        : existing.thicknessMM,
-                size: req.body.size ?? existing.size,
-                origin: req.body.origin ?? existing.origin,
-                application: req.body.application ?? existing.application,
+                lenthincm:
+                    req.body.lenthincm !== undefined && req.body.lenthincm !== ""
+                        ? Number(req.body.lenthincm)
+                        : existing.lenthincm,
+
+                widthincm:
+                    req.body.widthincm !== undefined && req.body.widthincm !== ""
+                        ? Number(req.body.widthincm)
+                        : existing.widthincm,
+
+                noofslabs:
+                    req.body.noofslabs !== undefined && req.body.noofslabs !== ""
+                        ? Number(req.body.noofslabs)
+                        : existing.noofslabs,
+
+                description: req.body.description ?? existing.description,
 
                 productImages: images,
             },
@@ -111,6 +96,7 @@ const updateProduct = async (req, res) => {
     }
 };
 
+// ✅ DELETE
 const deleteProduct = async (req, res) => {
     try {
         const data = await Product.findByIdAndDelete(req.params.id);
