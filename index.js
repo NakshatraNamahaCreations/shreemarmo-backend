@@ -31,11 +31,13 @@ app.use("/uploads", express.static("uploads"));
 const categoryauth = require("./Route/Category");
 const subcategoryauth = require("./Route/Subcategory");
 const produnctauth = require("./Route/Product");
+const adminauth = require("./Route/Admin");
 
 //routes
 app.use("/api/category", categoryauth);
 app.use("/api/subcategory", subcategoryauth);
 app.use("/api/product", produnctauth);
+app.use("/api/admin", adminauth);
 
 const PORT = process.env.PORT || 8800;
 app.listen(PORT, () => {
